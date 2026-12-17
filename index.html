@@ -47,6 +47,7 @@ footer{margin-top:50px;background:#111;color:#ddd;padding:36px 0}footer a{color:
 <div id="container-f2f155343bb1bdfa97b6bd9e554b04d3"></div>
 
 <div class="grid">
+<a class="card" href="#billsplit"><div class="icon">🧾</div><h3>Paycheck Bill Splitter</h3><p>Biweekly pay but monthly bills? See exactly what to set aside from every check.</p></a>
 <a class="card" href="#rent"><div class="icon">🏠</div><h3>Rent Affordability Calculator</h3><p>How much rent can you afford on your hourly wage? 30% rule + 50/30/20 budget split.</p></a>
 <a class="card" href="#caption"><div class="icon">✍️</div><h3>Caption Generator</h3><p>Ready captions for Reels, TikTok, Shorts and product posts.</p></a>
 <a class="card" href="#hashtag"><div class="icon">#️⃣</div><h3>Hashtag Generator</h3><p>Copy-ready hashtag sets by topic and country.</p></a>
@@ -82,6 +83,15 @@ footer{margin-top:50px;background:#111;color:#ddd;padding:36px 0}footer a{color:
 <div><label>Estimated tax &amp; deductions %</label><input id="rentTax" type="number" value="22"></div></div>
 <button onclick="calcRent()">Can I Afford This Rent?</button><div class="out" id="rentOut"></div>
 <p class="small">Estimate only. 30% rule: rent ≤ 30% of gross income. Landlords often want yearly income = 40× monthly rent. 50/30/20 splits take-home pay into needs / wants / savings.</p></section>
+
+<section class="tool" id="billsplit">
+<h2>Paycheck Bill Splitter (Biweekly)</h2><p class="sub">Your pay comes every 2 weeks, bills come monthly — that timing gap is why one check feels rich and the next feels broke. Enter your numbers and get your exact per-check plan.</p>
+<div class="row"><div><label>Take-home per paycheck ($)</label><input id="bsPay" type="number" placeholder="e.g. 1600"></div>
+<div><label>Monthly rent / mortgage ($)</label><input id="bsRent" type="number" placeholder="e.g. 1500"></div>
+<div><label>Other monthly bills total ($)</label><input id="bsBills" type="number" placeholder="car, insurance, phone, utilities"></div>
+<div><label>Groceries + gas per month ($)</label><input id="bsFood" type="number" placeholder="e.g. 600"></div></div>
+<button onclick="calcBillSplit()">Split My Paycheck</button><div class="out" id="bsOut"></div>
+<p class="small">Half-per-check method: set aside half of every monthly bill from each paycheck, so the full amount is waiting on the due date. Estimate only, not financial advice.</p></section>
 
 <section class="tool" id="loan">
 <h2>Loan Payment Calculator</h2><p class="sub">Monthly payment and total interest for car, home or personal loans.</p>
@@ -259,6 +269,7 @@ function calcRent(){const w=+$('rentWage').value,h=+$('rentHours').value||40,ren
 const grossYr=w*h*52,grossMo=grossYr/12,netMo=grossMo*(1-t/100),maxRent=grossMo*0.30,safeRent=netMo*0.30,f=n=>'$'+n.toLocaleString(undefined,{maximumFractionDigits:0});
 let verdict='';if(rent){const pct=rent/grossMo*100,need=rent*40;verdict=`\nRent you entered: ${f(rent)}/month = ${pct.toFixed(0)}% of gross pay — ${pct<=30?'✅ Within the 30% rule.':pct<=40?'⚠️ Above 30% — tight, budget carefully.':'❌ Over 40% — high risk, landlords may reject.'}\nLandlord 40x rule: you need ${f(need)}/year for this rent (you make ${f(grossYr)}).\nHourly wage needed for this rent: $${(need/(h*52)).toFixed(2)}/hr\n`;}
 $('rentOut').innerText=`Gross pay: ${f(grossYr)}/year (${f(grossMo)}/month)\nEstimated take-home: ${f(netMo)}/month\nMAX RENT (30% rule): ${f(maxRent)}/month\nSafer rent (30% of take-home): ${f(safeRent)}/month${verdict}\n50/30/20 budget split (take-home):\nNeeds 50%: ${f(netMo*0.5)}  •  Wants 30%: ${f(netMo*0.3)}  •  Savings 20%: ${f(netMo*0.2)}`;}
+function calcBillSplit(){const pay=+$('bsPay').value,rent=+$('bsRent').value||0,bills=+$('bsBills').value||0,food=+$('bsFood').value||0;if(!pay){$('bsOut').innerText='Please enter your take-home pay per paycheck.';return}const setAside=(rent+bills)/2,foodCheck=food/2,left=pay-setAside-foodCheck,monthly=pay*26/12,verdict=left<0?'⚠️ Your bills are bigger than your pay — you are short $'+Math.abs(left).toFixed(0)+' per check. Cut a fixed bill or move a due date.':left<150?'⚠️ Very tight: only $'+left.toFixed(0)+' safe spending per check. One surprise expense breaks the month.':'✅ Workable: $'+left.toFixed(0)+' safe spending per check after bills and food.';$('bsOut').innerText='Set aside for bills every check: $'+setAside.toFixed(0)+' (rent half $'+(rent/2).toFixed(0)+' + bills half $'+(bills/2).toFixed(0)+')\nGroceries/gas per check: $'+foodCheck.toFixed(0)+'\nSafe spending left per check: $'+left.toFixed(0)+'\nReal monthly income (26 checks): $'+monthly.toFixed(0)+'\n'+verdict+'\n💡 Twice a year you get a 3rd paycheck — plan it for debt or emergency fund, not bills.'}
 </script>
 </body>
 </html>
