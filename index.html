@@ -47,6 +47,7 @@ footer{margin-top:50px;background:#111;color:#ddd;padding:36px 0}footer a{color:
 <div id="container-f2f155343bb1bdfa97b6bd9e554b04d3"></div>
 
 <div class="grid">
+<a class="card" href="#rent"><div class="icon">🏠</div><h3>Rent Affordability Calculator</h3><p>How much rent can you afford on your hourly wage? 30% rule + 50/30/20 budget split.</p></a>
 <a class="card" href="#caption"><div class="icon">✍️</div><h3>Caption Generator</h3><p>Ready captions for Reels, TikTok, Shorts and product posts.</p></a>
 <a class="card" href="#hashtag"><div class="icon">#️⃣</div><h3>Hashtag Generator</h3><p>Copy-ready hashtag sets by topic and country.</p></a>
 <a class="card" href="#gold"><div class="icon">🪙</div><h3>Gold Calculator</h3><p>24K, 22K, 21K and 18K price with making charge and VAT.</p></a>
@@ -72,6 +73,15 @@ footer{margin-top:50px;background:#111;color:#ddd;padding:36px 0}footer a{color:
 <div><label>Estimated tax &amp; deductions %</label><input id="payTax" type="number" value="22"></div></div>
 <button onclick="calcPay()">Calculate Take-Home Pay</button><div class="out" id="payOut"></div>
 <p class="small">Estimate only — actual tax depends on state, filing status and deductions.</p></section>
+
+<section class="tool" id="rent">
+<h2>Rent Affordability Calculator</h2><p class="sub">Can you afford that apartment? Enter your hourly wage or salary and the rent — get the 30% rule, landlord 40x rule, and your 50/30/20 budget split.</p>
+<div class="row"><div><label>Hourly wage ($)</label><input id="rentWage" type="number" step="0.01" placeholder="e.g. 25"></div>
+<div><label>Hours per week</label><input id="rentHours" type="number" value="40"></div>
+<div><label>Monthly rent you are looking at ($)</label><input id="rentAmt" type="number" placeholder="e.g. 1500"></div>
+<div><label>Estimated tax &amp; deductions %</label><input id="rentTax" type="number" value="22"></div></div>
+<button onclick="calcRent()">Can I Afford This Rent?</button><div class="out" id="rentOut"></div>
+<p class="small">Estimate only. 30% rule: rent ≤ 30% of gross income. Landlords often want yearly income = 40× monthly rent. 50/30/20 splits take-home pay into needs / wants / savings.</p></section>
 
 <section class="tool" id="loan">
 <h2>Loan Payment Calculator</h2><p class="sub">Monthly payment and total interest for car, home or personal loans.</p>
@@ -177,7 +187,7 @@ atOptions = {'key':'6c34c8a3c5e0a6d2c56f36ef4d7b4e6e','format':'iframe','height'
 <strong>HAZVIA Tools</strong> — Your Digital Team<br>
 <span class="small" style="color:#aaa">Free tools for creators, sellers and smart buyers. Estimates only — always verify prices before buying.</span><br><br>
 <a href="#caption">Caption Generator</a> · <a href="#gold">Gold Calculator</a> · <a href="#ads">ROAS Calculator</a> · <a href="#faq">FAQ</a><br><br>
-<strong>Money guides:</strong> <a href="15-an-hour-after-tax.html">$15/hr after tax</a> · <a href="18-an-hour-after-tax.html">$18/hr after tax</a> · <a href="20-an-hour-after-tax.html">$20/hr after tax</a> · <a href="25-an-hour-after-tax.html">$25/hr after tax</a> · <a href="30-an-hour-after-tax.html">$30/hr after tax</a> · <a href="35-an-hour-after-tax.html">$35/hr after tax</a> · <a href="10k-loan-monthly-payment.html">$10k loan payment</a> · <a href="20k-loan-monthly-payment.html">$20k loan payment</a> · <a href="discount-calculator-guide.html">Discount guide</a> · <a href="gold-price-per-gram.html">Gold price per gram</a>
+<strong>Money guides:</strong> <a href="15-an-hour-after-tax.html">$15/hr after tax</a> · <a href="18-an-hour-after-tax.html">$18/hr after tax</a> · <a href="20-an-hour-after-tax.html">$20/hr after tax</a> · <a href="25-an-hour-after-tax.html">$25/hr after tax</a> · <a href="30-an-hour-after-tax.html">$30/hr after tax</a> · <a href="35-an-hour-after-tax.html">$35/hr after tax</a> · <a href="10k-loan-monthly-payment.html">$10k loan payment</a> · <a href="20k-loan-monthly-payment.html">$20k loan payment</a> · <a href="discount-calculator-guide.html">Discount guide</a> · <a href="gold-price-per-gram.html">Gold price per gram</a> · <a href="16-an-hour-after-tax.html">$16/hr after tax</a> · <a href="19-an-hour-after-tax.html">$19/hr after tax</a> · <a href="22-an-hour-after-tax.html">$22/hr after tax</a> · <a href="28-an-hour-after-tax.html">$28/hr after tax</a> · <a href="40-an-hour-after-tax.html">$40/hr after tax</a> · <a href="5k-loan-monthly-payment.html">$5k loan payment</a> · <a href="30k-loan-monthly-payment.html">$30k loan payment</a> · <a href="60000-salary-after-tax.html">$60k salary after tax</a>
 </div></footer>
 
 <script>
@@ -245,6 +255,10 @@ $('loanOut').innerText=`Monthly payment: ${f(m)}\nTotal paid: ${f(m*n)}\nTotal i
 function calcDisc(){const p=+$('discPrice').value,d=+$('discPct').value||0,t=+$('discTax').value||0,tip=+$('discTip').value||0;if(!p){$('discOut').innerText='Please enter the price.';return}
 const sale=p*(1-d/100),tax=sale*t/100,tipAmt=sale*tip/100,f=n=>'$'+n.toFixed(2);
 $('discOut').innerText=`Sale price: ${f(sale)} (you save ${f(p-sale)})\nTax: ${f(tax)}\nTip: ${f(tipAmt)}\nFINAL TOTAL: ${f(sale+tax+tipAmt)}`;}
+function calcRent(){const w=+$('rentWage').value,h=+$('rentHours').value||40,rent=+$('rentAmt').value||0,t=+$('rentTax').value||0;if(!w){$('rentOut').innerText='Please enter your hourly wage.';return}
+const grossYr=w*h*52,grossMo=grossYr/12,netMo=grossMo*(1-t/100),maxRent=grossMo*0.30,safeRent=netMo*0.30,f=n=>'$'+n.toLocaleString(undefined,{maximumFractionDigits:0});
+let verdict='';if(rent){const pct=rent/grossMo*100,need=rent*40;verdict=`\nRent you entered: ${f(rent)}/month = ${pct.toFixed(0)}% of gross pay — ${pct<=30?'✅ Within the 30% rule.':pct<=40?'⚠️ Above 30% — tight, budget carefully.':'❌ Over 40% — high risk, landlords may reject.'}\nLandlord 40x rule: you need ${f(need)}/year for this rent (you make ${f(grossYr)}).\nHourly wage needed for this rent: $${(need/(h*52)).toFixed(2)}/hr\n`;}
+$('rentOut').innerText=`Gross pay: ${f(grossYr)}/year (${f(grossMo)}/month)\nEstimated take-home: ${f(netMo)}/month\nMAX RENT (30% rule): ${f(maxRent)}/month\nSafer rent (30% of take-home): ${f(safeRent)}/month${verdict}\n50/30/20 budget split (take-home):\nNeeds 50%: ${f(netMo*0.5)}  •  Wants 30%: ${f(netMo*0.3)}  •  Savings 20%: ${f(netMo*0.2)}`;}
 </script>
 </body>
 </html>
