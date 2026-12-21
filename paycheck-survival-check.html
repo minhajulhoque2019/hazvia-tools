@@ -120,7 +120,7 @@ function run(){
  $('fix').innerHTML=r.short>0
   ?`<strong>Fix plan:</strong> safe all-in housing at this take-home is about <strong>${f(r.safeAllIn)}/mo</strong> — you are <strong>${f(r.short)}/mo over</strong>. Options: rent+utilities ${f(r.short)} lower, a roommate splitting utilities, or about <strong>${Math.ceil(r.otHours)} overtime hours/month</strong> at time-and-a-half after estimated deductions.${r.timingOk?'':' For the timing gap: set aside '+f(r.timingGap)+' before the due date, or ask the landlord in writing to move the due date to after payday.'} If that overtime number looks impossible, that is the answer: the rent, not your budgeting, is the problem.`
   :`<strong>Fix plan:</strong> you are inside the safe zone. Bank the difference before lifestyle absorbs it — one hours cut is the risk to protect against.`;
- shareText=`$${v.rate}/hr · ${v.hours} hrs/week · Rent ${f(v.rent)} (+${f(v.util)} utilities)\nTake-home ${f(r.netMo)}/mo · Housing ${r.pctNet.toFixed(0)}% of it · Left ${f(r.perDay)}/day\nVerdict: ${r.level}. Landlord ${r.pass3&&r.pass40?'PASS':'AT RISK'}. Timing ${r.timingOk?'OK':'SHORT '+f(r.timingGap)}.\nComment your rate + rent — I will run your verdict.`;
+ shareText=`$${v.rate}/hr · ${v.hours} hrs/week · Rent ${f(v.rent)} (+${f(v.util)} utilities)\nTake-home ${f(r.netMo)}/mo · Housing ${r.pctNet.toFixed(0)}% of it · Left ${f(r.perDay)}/day\nVerdict: ${r.level}. Landlord ${r.pass3&&r.pass40?'PASS':'AT RISK'}. Timing ${r.timingOk?'OK':'SHORT '+f(r.timingGap)}.\nFree check: hazvia.netlify.app/paycheck-survival-check`;
  $('share').innerText=shareText;
  landlordText=`Hello [Name], I am applying for the unit at ${f(v.rent)}/month. My gross income is ${f(r.grossMo)}/month (${f(r.grossYr)}/year) at $${v.rate}/hour, ${v.hours} hours/week, which is ${(r.grossMo/v.rent).toFixed(1)}x the rent. I can provide recent pay stubs and an employer letter. ${r.timingOk?'':'My payday falls after the due date, so I would like to ask whether the due date can be set a few days later; I can also pay the first month in advance if that helps. '}Please let me know the next step. Thank you, [Your name]`;
  hrText=`Hello [Manager/HR], I am writing about my hours/pay for the period [dates]. I worked [X] hours at $${v.rate}/hour, including [Y] overtime hours over 40 in the week, so I expected gross pay of about $[amount] before deductions. My paycheck shows $[amount], a difference of about $[difference]. Could you please check the hours and overtime rate on my pay stub and let me know if a correction is needed? I have attached my schedule/timesheet. Thank you, [Your name]`;
@@ -187,7 +187,7 @@ function downloadCard(btn){
  draw(r.level+'.','900',140,290,r.level==='DANGER'?'#ff6b6b':r.level==='TIGHT'?'#fbbf24':'#4ade80');
  const lines=[`$${v.rate}/hr · ${v.hours} hrs/week`,`Rent ${f(v.rent)} + ${f(v.util)} utilities`,`Take-home ${f(r.netMo)}/mo`,`Housing: ${r.pctNet.toFixed(0)}% of take-home`,`Left: ${f(r.perDay)}/day`,`Landlord: ${r.pass3&&r.pass40?'PASS':'AT RISK'}`,`Timing: ${r.timingOk?'OK':'SHORT '+f(r.timingGap)}`];
  lines.forEach((l,i)=>draw(l,'800',58,425+i*92));
- draw('Comment your rate + rent.','700',46,1160);
+ draw('Free check: hazvia.netlify.app','700',46,1160);
  draw('I will run your verdict.','700',46,1230);
  draw('hazvia.netlify.app','700',34,1295,'#aaa');
  saveMsg('Preparing image…');
