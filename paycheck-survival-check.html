@@ -53,8 +53,10 @@ button.alt{background:#fff;color:#111;border:1.5px solid #111;margin-top:10px;wi
 <p id="fix" style="line-height:1.6"></p>
 <div class="share" id="share"></div>
 <button class="alt" onclick="copyText(shareText,this)">Copy my result card</button>
-<button class="alt" onclick="downloadCard()">Download share image (PNG)</button>
-<button class="alt" onclick="downloadReport()">Download full report (PDF)</button>
+<button class="alt" onclick="downloadCard(this)">Download share image (PNG)</button>
+<button class="alt" onclick="downloadReport(this)">Download full report (PDF)</button>
+<div id="saveBox" style="display:none;margin-top:14px"></div>
+<p class="small" id="saveMsg" aria-live="polite"></p>
 <h2>Copy-ready messages</h2>
 <p class="small">Fill in the brackets, then send. These state your numbers plainly — no begging, no guessing.</p>
 <div class="tpl" id="landlordTpl"></div>
@@ -127,23 +129,80 @@ function run(){
  $('card').style.display='block';
 }
 function copyText(t,btn){if(navigator.clipboard)navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=o,1600);}
-function downloadCard(){
+function isIOS(){return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function isMobile(){return isIOS()||/Android/i.test(navigator.userAgent);}
+function saveMsg(t){const m=$('saveMsg');if(m)m.textContent=t||'';}
+function showSaveBox(url,filename,isImage){
+ const box=$('saveBox');if(!box)return;
+ box.innerHTML='';
+ const p=document.createElement('p');p.className='small';
+ p.textContent=isImage?'On iPhone/iPad: long-press the image below, then tap "Save to Photos". Or tap "Open full image" and long-press there.':'On iPhone/iPad: tap "Open PDF", then use Share → "Save to Files".';
+ box.appendChild(p);
+ if(isImage){const img=document.createElement('img');img.src=url;img.alt='HAZVIA Paycheck Survival Check result card';img.style.cssText='width:100%;max-width:420px;border-radius:14px;border:2px solid #111;display:block';box.appendChild(img);}
+ const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download=filename;a.className='btn';a.textContent=isImage?'Open full image':'Open PDF';
+ box.appendChild(a);box.style.display='block';
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function saveFile(blob,filename,title){
+ const isImage=blob.type.indexOf('image/')===0;
+ const url=URL.createObjectURL(blob);
+ // 1) Native share sheet (iOS Safari / Android): Save Image / Save to Files lives here.
+ try{
+  const file=new File([blob],filename,{type:blob.type});
+  if(isMobile()&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:title||filename});
+   saveMsg('Done — use "Save Image" / "Save to Files" in the share sheet if you did not save it yet.');
+   setTimeout(()=>URL.revokeObjectURL(url),60000);return;
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError'){saveMsg('Share cancelled. Tap the button again, or use the preview below.');showSaveBox(url,filename,isImage);return;}
+  // fall through to preview/download on any other share failure
+ }
+ // 2) iOS without file-share: a.download is ignored, so show a long-press preview + open link.
+ if(isIOS()){showSaveBox(url,filename,isImage);saveMsg(isImage?'Long-press the image to save it to Photos.':'Tap "Open PDF", then Share → Save to Files.');return;}
+ // 3) Windows Chrome/Edge + desktop fallback: Blob URL link in the DOM, then click.
+ // (Old code used a huge data: URL on a detached link, which Windows Chrome/Edge can silently block.)
+ try{
+  const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>a.remove(),1000);
+  saveMsg('Download started: '+filename+' — check your Downloads folder. If nothing downloaded, use the link below.');
+  showSaveBox(url,filename,isImage);
+ }catch(e){
+  saveMsg('Download was blocked by the browser. Tap "Open full image" / "Open PDF" below and save from there.');
+  showSaveBox(url,filename,isImage);
+ }
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function downloadCard(btn){
  if(!cardData)return;const{v,r}=cardData;
+ if(btn){btn.disabled=true;setTimeout(()=>btn.disabled=false,2000);}
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
- x.fillStyle='#111';x.fillRect(0,0,1080,1350);x.fillStyle='#fff';x.textAlign='left';
- x.font='700 40px Arial';x.fillText('HAZVIA TOOLS · PAYCHECK SURVIVAL CHECK',60,110);
- x.font='900 150px Arial';x.fillStyle=r.level==='DANGER'?'#ff6b6b':r.level==='TIGHT'?'#fbbf24':'#4ade80';
- x.fillText(r.level+'.',60,300);x.fillStyle='#fff';
- x.font='800 64px Arial';
- const lines=[`$${v.rate}/hr · ${v.hours} hrs/week`,`Rent ${f(v.rent)} + ${f(v.util)} utilities`,`Take-home ${f(r.netMo)}/mo`,`Housing: ${r.pctNet.toFixed(0)}% of take-home`,`Left: ${f(r.perDay)}/day`,`Landlord: ${r.pass3&&r.pass40?'PASS':'AT RISK'} · Timing: ${r.timingOk?'OK':'SHORT'}`];
- lines.forEach((l,i)=>x.fillText(l,60,440+i*105));
- x.font='700 46px Arial';x.fillText('Comment your rate + rent.',60,1180);x.fillText('I will run your verdict.',60,1250);
- const a=document.createElement('a');a.download='hazvia-survival-check.png';a.href=c.toDataURL('image/png');a.click();
+ x.fillStyle='#111';x.fillRect(0,0,1080,1350);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';
+ // Auto-fit: shrink font until text fits inside 60px margins (960px) — fixes right-edge cutoff
+ // e.g. "Landlord: PASS · Timing: SHORT" at fixed 64px was ~1150px wide and got cut off.
+ const fit=(text,weight,start,maxW)=>{let s=start;x.font=weight+' '+s+'px Arial, sans-serif';while(x.measureText(text).width>maxW&&s>24){s-=2;x.font=weight+' '+s+'px Arial, sans-serif';}return s;};
+ const draw=(text,weight,start,y,color)=>{fit(text,weight,start,960);x.fillStyle=color||'#fff';x.fillText(text,60,y);};
+ draw('HAZVIA TOOLS · PAYCHECK SURVIVAL CHECK','700',38,105);
+ draw(r.level+'.','900',140,290,r.level==='DANGER'?'#ff6b6b':r.level==='TIGHT'?'#fbbf24':'#4ade80');
+ const lines=[`$${v.rate}/hr · ${v.hours} hrs/week`,`Rent ${f(v.rent)} + ${f(v.util)} utilities`,`Take-home ${f(r.netMo)}/mo`,`Housing: ${r.pctNet.toFixed(0)}% of take-home`,`Left: ${f(r.perDay)}/day`,`Landlord: ${r.pass3&&r.pass40?'PASS':'AT RISK'}`,`Timing: ${r.timingOk?'OK':'SHORT '+f(r.timingGap)}`];
+ lines.forEach((l,i)=>draw(l,'800',58,425+i*92));
+ draw('Comment your rate + rent.','700',46,1160);
+ draw('I will run your verdict.','700',46,1230);
+ draw('hazvia.netlify.app','700',34,1295,'#aaa');
+ saveMsg('Preparing image…');
+ if(c.toBlob){c.toBlob(b=>{if(b)saveFile(b,'hazvia-survival-check.png','HAZVIA Paycheck Survival Check');else saveMsg('Could not create the image. Use "Copy my result card" instead.');},'image/png');}
+ else{ // very old browser fallback
+  const parts=c.toDataURL('image/png').split(','),bin=atob(parts[1]),arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  saveFile(new Blob([arr],{type:'image/png'}),'hazvia-survival-check.png','HAZVIA Paycheck Survival Check');
+ }
 }
 function pdfEsc(s){return String(s).replace(/[^\x20-\x7E]/g,'-').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
 function wrapLine(s,n){const words=String(s).split(/\s+/),out=[];let cur='';for(const w of words){if((cur+' '+w).trim().length>n){if(cur)out.push(cur);cur=w;}else cur=(cur+' '+w).trim();}if(cur)out.push(cur);return out;}
-function downloadReport(){
+function downloadReport(btn){
  if(!cardData)return;const{v,r}=cardData;
+ if(btn){btn.disabled=true;setTimeout(()=>btn.disabled=false,2000);}
  const L=[];
  const add=(t,bold,size)=>L.push({t,bold:!!bold,size:size||11});
  add('HAZVIA TOOLS - PAYCHECK SURVIVAL CHECK',true,16);
@@ -187,8 +246,7 @@ function downloadReport(){
  offsets.forEach(o=>{pdf+=String(o).padStart(10,'0')+' 00000 n \n';});
  pdf+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
  const blob=new Blob([pdf],{type:'application/pdf'});
- const a=document.createElement('a');a.download='hazvia-survival-check-report.pdf';a.href=URL.createObjectURL(blob);a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ saveFile(blob,'hazvia-survival-check-report.pdf','HAZVIA Paycheck Survival Check report');
 }
 run();
 </script></main>
