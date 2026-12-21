@@ -178,21 +178,73 @@ function downloadCard(btn){
  if(!cardData)return;const{v,r}=cardData;
  if(btn){btn.disabled=true;setTimeout(()=>btn.disabled=false,2000);}
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
- x.fillStyle='#111';x.fillRect(0,0,1080,1350);x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';
- // Auto-fit: shrink font until text fits inside 60px margins (960px) — fixes right-edge cutoff
- // e.g. "Landlord: PASS · Timing: SHORT" at fixed 64px was ~1150px wide and got cut off.
- const fit=(text,weight,start,maxW)=>{let s=start;x.font=weight+' '+s+'px Arial, sans-serif';while(x.measureText(text).width>maxW&&s>24){s-=2;x.font=weight+' '+s+'px Arial, sans-serif';}return s;};
- const draw=(text,weight,start,y,color)=>{fit(text,weight,start,960);x.fillStyle=color||'#fff';x.fillText(text,60,y);};
- draw('HAZVIA TOOLS · PAYCHECK SURVIVAL CHECK','700',38,105);
- draw(r.level+'.','900',140,290,r.level==='DANGER'?'#ff6b6b':r.level==='TIGHT'?'#fbbf24':'#4ade80');
- const lines=[`$${v.rate}/hr · ${v.hours} hrs/week`,`Rent ${f(v.rent)} + ${f(v.util)} utilities`,`Take-home ${f(r.netMo)}/mo`,`Housing: ${r.pctNet.toFixed(0)}% of take-home`,`Left: ${f(r.perDay)}/day`,`Landlord: ${r.pass3&&r.pass40?'PASS':'AT RISK'}`,`Timing: ${r.timingOk?'OK':'SHORT '+f(r.timingGap)}`];
- lines.forEach((l,i)=>draw(l,'800',58,425+i*92));
- draw('Free check: hazvia.netlify.app','700',46,1160);
- draw('I will run your verdict.','700',46,1230);
- draw('hazvia.netlify.app','700',34,1295,'#aaa');
+ const accent=r.level==='DANGER'?'#e11d1d':r.level==='TIGHT'?'#d97706':'#15803d';
+ const ink='#111113',paper='#ffffff',grey='#6b7280',line='#e5e5e0';
+ const rr=(a,b,w,h,rad,fill,stroke,lw)=>{x.beginPath();x.moveTo(a+rad,b);x.arcTo(a+w,b,a+w,b+h,rad);x.arcTo(a+w,b+h,a,b+h,rad);x.arcTo(a,b+h,a,b,rad);x.arcTo(a,b,a+w,b,rad);x.closePath();if(fill){x.fillStyle=fill;x.fill();}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||2;x.stroke();}};
+ const fit=(text,weight,start,maxW)=>{let s=start;x.font=weight+' '+s+'px Arial, sans-serif';while(x.measureText(text).width>maxW&&s>18){s-=2;x.font=weight+' '+s+'px Arial, sans-serif';}return s;};
+ const txt=(text,weight,start,px,py,color,maxW,align)=>{fit(text,weight,start,maxW||952);x.fillStyle=color||ink;x.textAlign=align||'left';x.fillText(text,px,py);x.textAlign='left';};
+ // Paper receipt identity
+ x.fillStyle=ink;x.fillRect(0,0,1080,1350);
+ x.fillStyle=paper;x.fillRect(36,36,1008,1278);
+ // Giant H watermark
+ x.save();x.globalAlpha=0.055;x.fillStyle=ink;x.font='900 760px Arial';x.textAlign='center';x.fillText('H',540,900);x.restore();
+ // Header strip
+ x.fillStyle=ink;x.fillRect(36,36,1008,118);
+ rr(64,62,66,66,16,'#fff');txt('H','900',44,97,110,ink,66,'center');
+ txt('HAZVIA','900',44,150,92,'#fff',360);
+ txt('PAYCHECK VERDICT','800',24,152,128,'#d4d4d8',360);
+ txt('FREE · NO SIGN-UP','800',24,1016,110,'#fff',360,'right');
+ // Question headline
+ txt('$'+v.rate+'/hr · '+v.hours+' hrs/week','800',34,64,224,grey,620);
+ txt('Rent '+f(v.rent)+' + '+f(v.util),'900',52,64,286,ink,540);
+ txt('rent + utilities — will it work?','600',36,64,340,'#3f3f46',520);
+ // Stamp verdict, rotated, overlapping
+ x.save();x.translate(812,302);x.rotate(-0.14);
+ rr(-215,-68,430,136,18,null,accent,10);
+ rr(-200,-52,400,104,12,null,accent,3);
+ txt(r.level,'900',76,0,28,accent,370,'center');
+ x.restore();
+ x.fillStyle=line;x.fillRect(64,410,952,3);
+ // Memorable line
+ const cents=Math.round(r.pctNet);
+ txt('RENT EATS '+cents+'¢','900',92,64,522,accent,952);
+ txt('of every $1 you take home.','800',44,64,580,ink,952);
+ // Paycheck bar: rent portion vs left, 30% safe marker
+ txt('YOUR TAKE-HOME '+f(r.netMo)+'/mo','800',27,64,652,grey,620);
+ txt(f(r.allIn)+' housing','900',34,1016,652,accent,420,'right');
+ const bx=64,bw=952,by=702,bh=92,pct=Math.max(0,Math.min(100,r.pctNet));
+ rr(bx,by,bw,bh,20,'#f1f1ee');
+ x.save();rr(bx,by,bw,bh,20,null);x.clip();
+ x.fillStyle=accent;x.fillRect(bx,by,bw*pct/100,bh);
+ x.fillStyle=ink;x.fillRect(bx+bw*pct/100,by,bw*(100-pct)/100,bh);
+ x.restore();
+ txt('RENT '+Math.round(pct)+'%','900',36,bx+28,by+60,'#fff',420);
+ txt('LEFT '+Math.max(0,Math.round(100-pct))+'%','900',36,bx+bw-28,by+60,'#fff',420,'right');
+ const safeX=bx+bw*0.30;
+ x.fillStyle='#fff';x.fillRect(safeX-3,by-14,6,bh+28);
+ x.fillStyle=ink;x.beginPath();x.moveTo(safeX-14,by-34);x.lineTo(safeX+14,by-34);x.lineTo(safeX,by-14);x.closePath();x.fill();
+ txt('SAFE LINE 30%','900',25,safeX,by+bh+46,ink,320,'center');
+ // Left per day + receipt lines
+ txt(f(r.perDay),'900',110,64,980,ink,430);
+ txt('left per day','800',36,64,1032,grey,430);
+ const receipt=(y,label,value,color)=>{txt(label,'800',28,560,y,grey,250);txt(value,'900',36,1016,y,color,300,'right');x.save();x.strokeStyle=line;x.lineWidth=2;x.setLineDash([8,8]);x.beginPath();x.moveTo(560,y+22);x.lineTo(1016,y+22);x.stroke();x.restore();};
+ receipt(902,'LANDLORD',r.pass3&&r.pass40?'PASS':'AT RISK',r.pass3&&r.pass40?'#15803d':'#e11d1d');
+ receipt(978,'TIMING',r.timingOk?'OK':'SHORT '+f(r.timingGap),r.timingOk?'#15803d':'#e11d1d');
+ // Timeline rent vs payday
+ const tx1=120,tx2=960,ty=1128,maxD=Math.max(v.rentIn,v.payIn,1);
+ const pos=d=>tx1+(tx2-tx1)*(d/maxD);
+ x.strokeStyle=ink;x.lineWidth=5;x.beginPath();x.moveTo(tx1,ty);x.lineTo(tx2,ty);x.stroke();
+ const dot=(d,label,color,above)=>{const px=pos(d);x.fillStyle=color;x.beginPath();x.arc(px,ty,17,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=5;x.stroke();txt(label,'900',27,Math.max(150,Math.min(930,px)),above?ty-38:ty+58,color,360,'center');};
+ dot(0,'TODAY',ink,false);
+ dot(v.rentIn,'RENT DUE '+v.rentIn+'d','#e11d1d',true);
+ dot(v.payIn,'PAYDAY '+v.payIn+'d','#15803d',v.payIn===v.rentIn);
+ // Footer strip
+ x.fillStyle=ink;x.fillRect(36,1210,1008,104);
+ txt('hazvia.netlify.app','900',42,64,1278,'#fff',620);
+ txt('Check yours free →','800',32,1016,1278,accent==='#e11d1d'?'#ff6b6b':'#fff',420,'right');
  saveMsg('Preparing image…');
  if(c.toBlob){c.toBlob(b=>{if(b)saveFile(b,'hazvia-survival-check.png','HAZVIA Paycheck Survival Check');else saveMsg('Could not create the image. Use "Copy my result card" instead.');},'image/png');}
- else{ // very old browser fallback
+ else{
   const parts=c.toDataURL('image/png').split(','),bin=atob(parts[1]),arr=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
   saveFile(new Blob([arr],{type:'image/png'}),'hazvia-survival-check.png','HAZVIA Paycheck Survival Check');
