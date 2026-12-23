@@ -20,7 +20,7 @@ footer{background:#111;color:#ddd;padding:34px 0;margin-top:44px}footer a{color:
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.grid input,.grid select{font-size:17px}
 button.alt{background:#fff;color:#111;border:1.5px solid #111;margin-top:10px;width:100%}
 #card{border:2px solid #111;border-radius:16px;padding:20px;margin-top:22px;display:none;background:#fff}
-.verdict{font-size:28px;font-weight:900;line-height:1.15}.danger{color:#c81e1e}.tight{color:#b45309}.safe{color:#15803d}
+.stickyv{position:sticky;top:54px;z-index:9;background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-weight:800;margin:14px 0}.verdict{font-size:28px;font-weight:900;line-height:1.15}.danger{color:#c81e1e}.tight{color:#b45309}.safe{color:#15803d}
 .rows{margin:16px 0}.rows .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #e5e5e5}
 .share{background:#111;color:#fff;border-radius:14px;padding:18px;font-size:19px;font-weight:800;line-height:1.45;margin-top:16px;white-space:pre-line}
 .tpl{background:#f6f6f6;border:1px solid #ddd;border-radius:12px;padding:14px;white-space:pre-line;font-size:14px;line-height:1.55;margin-top:10px}
@@ -32,7 +32,7 @@ button.alt{background:#fff;color:#111;border:1.5px solid #111;margin-top:10px;wi
 
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/7dc3d6f024525a2b8899feeb4e53732d"></script>
 <div id="container-7dc3d6f024525a2b8899feeb4e53732d"></div>
-<p class="sub">Not another calculator. One verdict: will the landlord approve you, is the rent actually safe, does payday land before rent is due — and exactly how to fix it if it does not.</p>
+<div class="stickyv" id="stickyVerdict">Your verdict updates as you type ↓</div><p class="sub">Not another calculator. One verdict: will the landlord approve you, is the rent actually safe, does payday land before rent is due — and exactly how to fix it if it does not.</p>
 <div class="grid">
 <div><label>Hourly rate ($)</label><input id="rate" type="number" step="0.01" value="25"></div>
 <div><label>Hours per week</label><input id="hours" type="number" step="0.5" value="32"></div>
@@ -101,7 +101,7 @@ function run(){
  if(!v.rate||!v.hours||!v.rent){alert('Enter rate, hours and rent.');return}
  const r=calc(v);cardData={v,r};
  const cls=r.level==='SAFE'?'safe':r.level==='TIGHT'?'tight':'danger';
- $('verdict').innerHTML=`<span class="${cls}">${r.level}.</span> ${r.pass3&&r.pass40?'Landlord: likely PASS.':'Landlord: at risk.'} ${r.timingOk?'Timing: OK.':'Timing: SHORT.'}`;
+ $('stickyVerdict').textContent=r.level+' — housing is '+Math.round(r.pctNet)+'% of take-home';$('verdict').innerHTML=`<span class="${cls}">${r.level}.</span> ${r.pass3&&r.pass40?'Landlord: likely PASS.':'Landlord: at risk.'} ${r.timingOk?'Timing: OK.':'Timing: SHORT.'}`;
  $('why').textContent=(r.pass3&&r.pass40
   ?`The landlord math passes on rent alone — but housing still eats ${r.pctNet.toFixed(0)}% of your take-home. Approval is not the same as affordable.`
   :`Housing eats ${r.pctNet.toFixed(0)}% of your take-home, and the landlord income check is not comfortably passed.`)
