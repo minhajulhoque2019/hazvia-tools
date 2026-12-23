@@ -1,0 +1,7 @@
+# HAZVIA Tools
+Free US hourly-worker money calculators. No sign-up.
+- Paycheck Survival Check: https://hazvia.pages.dev/paycheck-survival-check
+- Paycheck Calculator: https://hazvia.pages.dev/paycheck-calculator
+- Rent Affordability: https://hazvia.pages.dev/rent-affordability-calculator
+- True Car Cost: https://hazvia.pages.dev/true-car-cost-calculator
+- Overtime/Tips W-2 checker: https://hazvia.pages.dev/overtime-tips-checker
