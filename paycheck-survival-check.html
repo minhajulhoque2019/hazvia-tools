@@ -301,7 +301,7 @@ function downloadReport(btn){
  saveFile(blob,'hazvia-survival-check-report.pdf','HAZVIA Paycheck Survival Check report');
 }
 run();
-</script></main>
+(function(){var q=new URLSearchParams(location.search);[['wage','rate'],['hours','hours'],['rent','rent']].forEach(function(p){var v=q.get(p[0]);if(v!==null&&v!==''&&isFinite(+v))document.getElementById(p[1]).value=v;});})();run();</script></main>
 <footer><div class="wrap"><strong>HAZVIA Tools</strong> — free money tools for US hourly workers.<br>
 <span class="small" style="color:#aaa">Free, no sign-up, no card. Estimates only — not tax, legal or financial advice. Formula shown on every tool.</span><br><br>
 <a href="/">Home</a> · <a href="/paycheck-survival-check.html">Survival Check</a> · <a href="/paycheck-calculator.html">Paycheck Calculator</a> · <a href="/how-much-rent-can-i-afford.html">Rent Calculator</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a> · <a href="/disclaimer.html">Disclaimer</a> · <a href="/methodology.html">How we calculate</a>
